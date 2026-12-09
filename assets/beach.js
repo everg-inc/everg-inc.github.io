@@ -55,6 +55,7 @@ window.Beach = (() => {
       GY = H - 30; HZ = H - 74;
       cv.width = W; cv.height = H;
       cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px';
+      cv.style.left = Math.floor((innerWidth - W * S) / 2) + 'px';
       return { S, W, H, GY, HZ };
     }
 
@@ -63,9 +64,9 @@ window.Beach = (() => {
       const bh = Math.ceil(HZ / C.length);
       C.forEach((c, i) => rect(c, 0, i * bh, W, bh));
     }
-    // 夕日：sunPos が進むほど沈み、1 で主人公の正面に来る
+    // 夕日：sunPos が進むほど沈み、1 で画面の中心（主人公の正面）に来る
     function sun(g) {
-      const r = 15, hc = Math.floor(W / 2) - 8;
+      const r = 15, hc = W / 2;
       const x0 = W * 0.72 + (hc - W * 0.72) * ease(g), y0 = HZ - 46 + 40 * g;
       for (let dy = -r - 6; dy <= r + 6; dy++) { const R = r + 6, h = Math.floor(Math.sqrt(Math.max(0, R * R - dy * dy))); rect('rgba(255,214,140,.16)', x0 - h, y0 + dy, h * 2, 1); }
       for (let dy = -r; dy <= r; dy++) { const h = Math.floor(Math.sqrt(r * r - dy * dy)); rect(dy > 4 ? '#ffd27a' : dy > -6 ? '#ffc56a' : '#ffb95c', x0 - h, y0 + dy, h * 2, 1); }
@@ -73,7 +74,7 @@ window.Beach = (() => {
     }
     // 夕日が沈む先の平たい島
     function aishima(x0) {
-      for (const [w, k] of [[44, 0], [40, 1], [34, 2], [22, 3], [14, 4]]) rect('#46386f', x0 - w / 2 + 3, HZ - k - 1, w, 1);
+      for (const [w, k] of [[44, 0], [40, 1], [34, 2], [22, 3], [14, 4]]) rect('#46386f', x0 - w / 2, HZ - k - 1, w, 1);
     }
     function cloud(cam, t) {
       const span = W + 120;
@@ -144,7 +145,7 @@ window.Beach = (() => {
     }
     // 夕日を背にした鳥居。最後の地点で主人公をまたぐ
     function torii(cam) {
-      const c = Math.floor(W / 2) - 8 + (N - 1) * STEP - cam;
+      const c = W / 2 + (N - 1) * STEP - cam;
       if (c < -40 || c > W + 40) return;
       const ink = '#2b1a2a', top = HZ - 32;
       rect(ink, c - 22, top + 6, 4, H - top - 6); rect(ink, c + 18, top + 6, 4, H - top - 6);
@@ -158,7 +159,7 @@ window.Beach = (() => {
       const f = [5, 3, 1, 3][Math.floor(t / 140) % 4];
       for (const c of coins) {
         const x = W / 2 + c.t - cam;
-        if (!c.got && cam - 8 >= c.t) { c.got = true; opt.onCoin && opt.onCoin(); }
+        if (!c.got && cam >= c.t) { c.got = true; opt.onCoin && opt.onCoin(); }
         if (c.got || x < -6 || x > W + 6) continue;
         const y = GY - c.h + Math.round(Math.sin(t / 300 + c.t) * 1);
         rect('#e0a400', x - f / 2, y, f, 6); if (f > 1) rect('#ffd23f', x - f / 2 + 1, y + 1, f - 2 || 1, 4); rect('#fff3a0', x - f / 2, y + 1, 1, 2);
@@ -200,7 +201,7 @@ window.Beach = (() => {
       sea(cam, t, sx, road); sand(cam, sx, road);
       if (opt.signs) signs(cam);
       if (opt.coins) drawCoins(cam, t);
-      const heroX = Math.floor(W / 2) - 14;
+      const heroX = Math.round(W / 2 - 6);
       rect('rgba(0,0,0,.18)', heroX + 2, GY + 1, 8, 1);
       sprite(TOP.concat(LEGS[frame]), heroX, GY - 16, face < 0);
       if (opt.torii) torii(cam);
