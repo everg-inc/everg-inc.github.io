@@ -101,8 +101,6 @@ html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic Ne
 </section>
 
 <section class="panel title end" data-i="5">
-  <h1>光の道</h1>
-  <p class="sub">福津の海に沈む夕日</p>
   <p class="start">THANK YOU FOR PLAYING</p>
 </section>
 
@@ -112,7 +110,7 @@ html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic Ne
   const track = document.getElementById('track');
   const panels = [...document.querySelectorAll('.panel')];
   const hudStage = document.getElementById('stage'), hudCoin = document.getElementById('coin');
-  const NAMES = ['START', 'SERVICES', 'WORKS', 'PRODUCTS', 'COMPANY', '光の道'];
+  const NAMES = ['START', 'SERVICES', 'WORKS', 'PRODUCTS', 'COMPANY', 'GOAL'];
   const N = NAMES.length, STEP = 300;
   let S, W, H, GY, HZ;
 
@@ -318,7 +316,7 @@ html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic Ne
     torii(cam); pines(cam);
 
     const near = Math.round(cam / STEP);
-    hudStage.textContent = near === 0 ? 'START' : near === N - 1 ? 'GOAL  ' + NAMES[near] : 'STAGE ' + near + '  ' + NAMES[near];
+    hudStage.textContent = near === 0 ? 'START' : near === N - 1 ? 'GOAL' : 'STAGE ' + near + '  ' + NAMES[near];
     for (const p of panels) {
       const i = +p.dataset.i, d = (i * STEP - cam) * S;
       const o = Math.max(0, 1 - Math.abs(d) / (innerWidth * 0.55));
