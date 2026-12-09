@@ -15,8 +15,6 @@
 html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic New",sans-serif;line-height:1.8;-webkit-font-smoothing:antialiased}
 #cv{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;z-index:0}
 #track{position:relative;z-index:-1}
-#track i{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start}
-@media(max-width:720px){html{scroll-snap-type:y mandatory}}
 .dot{font-family:"DotGothic16",monospace;letter-spacing:.06em}
 
 /* HUD */
@@ -117,16 +115,15 @@ html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic Ne
   const hudStage = document.getElementById('stage');
   const NAMES = ['START', 'SERVICES', 'WORKS', 'PRODUCTS', 'COMPANY', 'GOAL'];
   const N = NAMES.length, STEP = 12;
-  let S = 1;
+  let S = 1, grow = 2;
   const road = Sando.create(document.getElementById('cv'), { stages: N, step: STEP });
 
   function resize() {
     const v = road.resize(); S = v.S;
+    // 通り過ぎる窓の拡大は画面幅まで（スマホで左右が切れないように）
+    grow = innerWidth / Math.min(580, innerWidth * 0.92);
     const gap = innerHeight * 1.15;
     track.style.height = innerHeight + (N - 1) * gap + 'px';
-    // スマホ幅ではステージの位置で止まる（html の scroll-snap）
-    if (!track.children.length) for (let i = 0; i < N; i++) track.appendChild(document.createElement('i'));
-    [...track.children].forEach((el, i) => { el.style.top = i * gap + 'px'; });
     const free = innerHeight - 30 * S - 84;
     document.documentElement.style.setProperty('--free', Math.max(free, 180) + 'px');
     document.documentElement.style.setProperty('--hint', 22 * S + 12 + 'px');
@@ -146,7 +143,7 @@ html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic Ne
     for (const p of panels) {
       const i = +p.dataset.i, u = (i * STEP - cam) / STEP;
       const o = 1 - Sando.smooth(0.22, 0.5, Math.abs(u));
-      p.style.transform = `translateX(-50%) scale(${(1 - u * 0.5).toFixed(3)})`;
+      p.style.transform = `translateX(-50%) scale(${Math.min(grow, 1 - u * 0.5).toFixed(3)})`;
       p.style.opacity = o.toFixed(3);
       p.style.visibility = o < 0.02 ? 'hidden' : 'visible';
       p.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
