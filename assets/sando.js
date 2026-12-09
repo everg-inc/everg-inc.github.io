@@ -25,10 +25,6 @@ window.Sando = (() => {
     ['...bb..bb...', '...bb...bb..', '...oo...bb..', '.........oo.'],
     ['...bb..bb...', '..bb...bb...', '..bb...oo...', '.oo.........'],
   ];
-  const DIG = {
-    1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['##.', '..#', '.#.', '#..', '###'],
-    3: ['##.', '..#', '.#.', '..#', '##.'], 4: ['#.#', '#.#', '###', '..#', '..#'],
-  };
   const WALLS = ['#d6cbb8', '#c9bba4', '#b7a58e', '#a8a2a6', '#cfc3b0', '#8e6e56'];
   const NOREN = ['#2e3d73', '#a8433a', '#2f5a46', '#6b4a2e', '#3a2f5c'];
   const hash = (n) => { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); return (n ^ (n >>> 15)) >>> 0; };
@@ -88,7 +84,6 @@ window.Sando = (() => {
       objs.push({ t: 'pine', x: s * (RW + 0.9 + (h % 10) / 12), z: z + ((h >>> 4) % 10) / 20, seed: h % 17 });
       objs.push({ t: 'pine', x: s * (RW + 2.4 + ((h >>> 8) % 16) / 10), z: z + 0.55, seed: (h >>> 3) % 17 });
     }
-    for (let i = 1; i < N - 1; i++) objs.push({ t: 'sign', x: RW + 0.3, z: i * STEP + 2.4, n: i });
     objs.sort((a, b) => b.z - a.z);
 
     const rect = (c, x, y, w, h) => { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
@@ -418,19 +413,6 @@ window.Sando = (() => {
         [0.5, 0.85, 1, 0.9, 0.6].forEach((m, r) => rect(r < 2 ? '#3f7a4e' : r < 3 ? '#2d5e3f' : '#1f4630', cxp - pw * m * u / 2, cy - ph + r * ph / 5 * 2, pw * m * u, Math.max(1, ph / 2.5)));
       }
     }
-    // ステージ番号の札（門前町は木の立て札、町からは青い案内標識）
-    function sign(o, sx, sy, u) {
-      const digit = (c, cy, p) => (DIG[o.n] || []).forEach((row, r) => { for (let i = 0; i < 3; i++) if (row[i] === '#') rect(c, sx - 1.5 * p + i * p, cy - 2.5 * p + r * p, p, p); });
-      if (o.z < ZTOWN) {
-        rect('#7a4a24', sx - 0.05 * u, sy - 0.75 * u, 0.1 * u, 0.75 * u);
-        rect('#9a6332', sx - 0.4 * u, sy - 1.2 * u, 0.8 * u, 0.5 * u); rect('#c8894a', sx - 0.35 * u, sy - 1.16 * u, 0.7 * u, 0.42 * u);
-        digit('#4a2a12', sy - 0.95 * u, Math.max(1, Math.floor(u * 0.07)));
-        return;
-      }
-      rect('#8b8796', sx - 0.04 * u, sy - 1.9 * u, 0.08 * u, 1.9 * u);
-      rect('#eef0f4', sx - 0.42 * u, sy - 2.55 * u, 0.84 * u, 0.66 * u); rect('#2156a8', sx - 0.38 * u, sy - 2.51 * u, 0.76 * u, 0.58 * u);
-      digit('#ffffff', sy - 2.22 * u, Math.max(1, Math.floor(u * 0.08)));
-    }
     function draw(camZ, t) {
       if (lastZ === null) lastZ = camZ;
       const moving = Math.abs(camZ - lastZ) > 0.004;
@@ -459,7 +441,6 @@ window.Sando = (() => {
         else if (o.t === 'stall') stall(sx, sy, sc, t);
         else if (o.t === 'pole') pole(o, sx, sy, sc);
         else if (o.t === 'pine') pine(sx, sy, sc, o.seed);
-        else if (o.t === 'sign') sign(o, sx, sy, sc);
       }
       // 夕日を背にした主人公と、手前に伸びる影
       const hx = Math.round(W / 2 - 6), hy = H - 22;
