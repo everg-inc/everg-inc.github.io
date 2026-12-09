@@ -141,8 +141,7 @@ html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic Ne
     const target = progress() * (N - 1) * STEP;
     cam += (target - cam) * 0.16;
     if (Math.abs(target - cam) < 0.002) cam = target;
-    const g = cam / ((N - 1) * STEP);
-    road.draw(cam, t, Sando.smooth((N - 2) / (N - 1), 1, g));
+    road.draw(cam, t);
 
     const near = Math.round(cam / STEP);
     hudStage.textContent = near === 0 ? 'START' : near === N - 1 ? 'GOAL' : 'STAGE ' + near + '  ' + NAMES[near];
