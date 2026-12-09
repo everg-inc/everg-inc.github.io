@@ -1,4 +1,4 @@
-// 海までまっすぐ延びる参道（ドット絵・奥行き）を canvas に描く。町並み → 松林 → 浜の鳥居 → 海。
+// 海までまっすぐ延びる参道（ドット絵・奥行き）を canvas に描く。神社の石段 → 町並み → 松林 → 浜の鳥居 → 海。
 //   const road = Sando.create(canvas, { stages, step, onCoin });
 //   road.resize();          // { S, W, H, HZ } を返す
 //   road.draw(camZ, t);     // camZ: 進んだ距離（0〜(stages-1)*step）。進むほど日が沈み、道と海が光る
@@ -40,14 +40,17 @@ window.Sando = (() => {
     const ZEND = (N - 1) * STEP;
     const ZPINE = ZEND - 22, ZTORII = ZEND - 4.5, ZROAD = ZTORII + 1.5, ZSEA = ZEND + 3;
     const RW = 1.4, SW = 0.55, HX = RW + SW + 0.8, CAMH = 1.2, WIREH = 3.5;
-    const CROSS = [7, 19, 31];
-    let S, W, H, HZ, FOC;
+    const CROSS = [9.5, 19, 31];
+    // 神社の境内（石畳）から石段を下りて町の道へ。高さは石段の上が SH、下りきると 0
+    const ZS0 = 1.2, ZS1 = 5.6, SH = 1.6, SL = (ZS1 - ZS0);
+    const elev = (z) => (z <= ZS0 ? SH : z >= ZS1 ? 0 : SH * (ZS1 - z) / SL);
+    let S, W, H, HZ, FOC, ch = CAMH;
     let frame = 0, lastZ = null, lastStep = 0;
 
     // 置く物（x: 横の位置、z: 奥への距離）。家は道に面した壁を奥の端の距離で並べる
     const objs = [{ t: 'torii', x: 0, z: ZTORII }];
     for (const s of [-1, 1]) {
-      let z = s > 0 ? 1.4 : 0.4, k = 0;
+      let z = ZS1 + (s > 0 ? 1.2 : 0.4), k = 0;
       while (z < ZPINE - 1.5) {
         const h = hash(k * 977 + (s > 0 ? 131 : 7)); k++;
         const len = Math.min(1.6 + (h % 16) / 10, ZPINE - 0.5 - z);
@@ -56,7 +59,7 @@ window.Sando = (() => {
       }
     }
     const poles = { '-1': [], 1: [] };
-    for (let z = 4, i = 0; z < ZPINE - 1; z += 4.6, i++) for (const s of [-1, 1]) {
+    for (let z = ZS1 + 2.4, i = 0; z < ZPINE - 1; z += 4.6, i++) for (const s of [-1, 1]) {
       const o = { t: 'pole', s, x: s * (RW + SW * 0.75), z: z + (s > 0 ? 2.3 : 0), lamp: i % 2 === (s > 0 ? 0 : 1), box: hash(i * 7 + s + 9) % 3 === 0 };
       objs.push(o); poles[s].push(o);
     }
@@ -65,6 +68,11 @@ window.Sando = (() => {
       const h = hash(i * 53 + (s > 0 ? 3 : 0));
       objs.push({ t: 'pine', x: s * (RW + 0.9 + (h % 10) / 12), z: z + ((h >>> 4) % 10) / 20, seed: h % 17 });
       objs.push({ t: 'pine', x: s * (RW + 2.4 + ((h >>> 8) % 16) / 10), z: z + 0.55, seed: (h >>> 3) % 17 });
+    }
+    for (const s of [-1, 1]) {
+      for (let z = 0.2; z < ZS1; z += 0.3) objs.push({ t: 'post', x: s * 2.0, z });
+      for (const z of [0.6, ZS1 + 0.3]) objs.push({ t: 'lantern', x: s * 2.55, z });
+      [0.8, 2.4, 4.0, 5.8].forEach((z, i) => objs.push({ t: 'tree', x: s * (2.9 + (i % 2) * 0.6), z: z + (s > 0 ? 0.4 : 0), seed: i * 3 + (s > 0 ? 1 : 0) }));
     }
     for (let i = 1; i < N - 1; i++) objs.push({ t: 'sign', x: RW + 0.3, z: i * STEP + 2.4, n: i });
     for (let i = 0; i < N - 1; i++) for (let k = 0; k < 3; k++) objs.push({ t: 'coin', x: 0, z: i * STEP + 4 + k * 2.2, got: false });
@@ -131,11 +139,35 @@ window.Sando = (() => {
       return zone;
     }
 
+    // 画面の行 dy から見下ろした視線が地面に当たる奥行き（石畳 → 石段の斜面 → 平地の順に調べる）
+    function hitZ(camZ, dy) {
+      const m = dy / FOC;
+      if (camZ < ZS0) { const z = camZ + (ch - SH) / m; if (z <= ZS0) return z; }
+      if (camZ < ZS1 && Math.abs(SH / SL - m) > 1e-6) {
+        const z = (SH * ZS1 / SL - ch - camZ * m) / (SH / SL - m);
+        if (z >= Math.max(ZS0, camZ) && z <= ZS1) return z;
+      }
+      return camZ + ch / m;
+    }
+    // 境内の石畳と、下りの石段（上から見ると踏み面の縞と段の影）
+    function shrine(y, wz, k, lit) {
+      rect('#262836', 0, y, W, 1);
+      if (wz > ZS0) {
+        const pw = 1.9 * k, u = ((wz - ZS0) / 0.3) % 1;
+        rect(u < 0.18 ? '#4a4356' : mix('#9b94a6', '#f0c890', lit * 0.3), W / 2 - pw, y, pw * 2, 1);
+        return;
+      }
+      const pw = 2.3 * k, row = Math.floor(wz / 0.45) % 2;
+      rect(mix(row ? '#7d7688' : '#857e90', '#f0c890', lit * 0.2), W / 2 - pw, y, pw * 2, 1);
+      if (((wz / 0.45) % 1) < 0.12) rect('#5f586c', W / 2 - pw, y, pw * 2, 1);
+      else for (let x = -2.3 + row * 0.3; x < 2.3; x += 0.6) rect('#5f586c', W / 2 + x * k, y, 1, 1);
+    }
+
     // 地面を1行ずつ描く（奥ほど狭く、手前ほど広い）
     function ground(camZ, t, lit) {
       let prev = null;
       for (let y = HZ; y < H; y++) {
-        const dy = y - HZ + 0.5, dist = CAMH * FOC / dy, wz = camZ + dist, k = FOC / dist, f = dy / (H - HZ);
+        const dy = y - HZ + 0.5, wz = hitZ(camZ, dy), dist = wz - camZ, k = FOC / dist, f = dy / (H - HZ);
         if (wz > ZSEA) {
           // 海: 夕日の正面が広く金色に照らされる
           rect(f < 0.03 ? '#d99a86' : f < 0.08 ? '#a27d98' : f < 0.2 ? '#5a5e9c' : '#3a4a8c', 0, y, W, 1);
@@ -157,6 +189,7 @@ window.Sando = (() => {
           continue;
         }
         prev = 'land';
+        if (wz < ZS1) { shrine(y, wz, k, lit); continue; }
         const town = wz < ZPINE, band = Math.floor(wz / 1.5) % 2;
         rect(town ? (band ? '#352e47' : '#3a3250') : (band ? '#2c3832' : '#324039'), 0, y, W, 1);
         if (town) rect(mix('#6a6178', '#d9a877', lit * 0.25), W / 2 - (RW + SW) * k, y, (RW + SW) * 2 * k, 1);
@@ -183,16 +216,16 @@ window.Sando = (() => {
       for (let c = c0; c < c1; c++) {
         const z = Math.min(b, Math.max(a, HX * FOC / (c + 0.5))), k = FOC / z;
         const sx = o.s > 0 ? W / 2 + c : W / 2 - c - 1;
-        const yg = HZ + CAMH * k, yt = HZ + (CAMH - o.h) * k, yr = HZ + (CAMH - o.h - 0.45) * k;
+        const yg = HZ + ch * k, yt = HZ + (ch - o.h) * k, yr = HZ + (ch - o.h - 0.45) * k;
         rect(shade, sx, yt, 1, yg - yt);
         if ((z + camZ - o.z0) / 1.3 % 1 > 0.3 && (z + camZ - o.z0) / 1.3 % 1 < 0.7) {
-          for (const [w0, w1] of o.h > 2.0 ? [[0.35, 0.8], [1.25, 1.7]] : [[0.4, 0.9]]) rect(o.lit ? '#f3c27a' : '#4a4058', sx, HZ + (CAMH - w1) * k, 1, (w1 - w0) * k);
+          for (const [w0, w1] of o.h > 2.0 ? [[0.35, 0.8], [1.25, 1.7]] : [[0.4, 0.9]]) rect(o.lit ? '#f3c27a' : '#4a4058', sx, HZ + (ch - w1) * k, 1, (w1 - w0) * k);
         }
         rect(roof, sx, yr, 1, yt - yr);
         rect(eave, sx, yt - Math.max(1, 0.06 * k), 1, Math.max(1, 0.06 * k));
       }
       if (o.z0 - camZ < 0.6) return;
-      const k = FOC / a, yg = HZ + CAMH * k, yt = HZ + (CAMH - o.h) * k, yr = HZ + (CAMH - o.h - 0.45) * k;
+      const k = FOC / a, yg = HZ + ch * k, yt = HZ + (ch - o.h) * k, yr = HZ + (ch - o.h - 0.45) * k;
       const x0 = HX * k, x1 = (HX + 2.2) * k, L = o.s > 0 ? W / 2 + x0 : W / 2 - x1;
       rect(mix(o.wall, '#1d1830', 0.55), L, yt, x1 - x0, yg - yt);
       rect(roof, L - 0.1 * k, yr, x1 - x0 + 0.2 * k, yt - yr);
@@ -207,7 +240,7 @@ window.Sando = (() => {
         for (let i = 0; i <= 10; i++) {
           const fr = f0 + (1 - f0) * i / 10, z = p.z + (q.z - p.z) * fr - camZ, k = FOC / z;
           const x = p.x + (q.x - p.x) * fr + d, h = WIREH - Math.sin(fr * Math.PI) * 0.22;
-          const pt = [W / 2 + x * k, HZ + (CAMH - h) * k];
+          const pt = [W / 2 + x * k, HZ + (ch - h) * k];
           if (last) line('#2a2238', last[0], last[1], pt[0], pt[1]);
           last = pt;
         }
@@ -240,6 +273,32 @@ window.Sando = (() => {
       const rw = Math.max(1, 0.05 * u);
       rect(rim, sx - 2.05 * u, sy - 3.85 * u, 4.1 * u, rw); rect(rim, sx - 2.5 * u, sy - 3.97 * u, 0.45 * u, rw); rect(rim, sx + 2.05 * u, sy - 3.97 * u, 0.45 * u, rw);
       rect(rim, sx - 2.05 * u, sy - 2.95 * u, 4.1 * u, rw);
+    }
+    // 玉垣の石柱
+    function post(sx, sy, u) {
+      rect('#7f7890', sx - 0.07 * u, sy - 0.62 * u, 0.14 * u, 0.62 * u);
+      rect('#b5a9a8', sx - 0.07 * u, sy - 0.62 * u, 0.14 * u, Math.max(1, 0.04 * u));
+    }
+    function lantern(sx, sy, u, t) {
+      let y = sy;
+      const part = (c, w, h) => { rect(c, sx - w * u / 2, y - h * u, w * u, h * u); y -= h * u; };
+      part('#5c4f60', 0.6, 0.12); part('#7d6e7d', 0.4, 0.1); part('#6e5f70', 0.2, 0.55); part('#7d6e7d', 0.5, 0.08);
+      const fy = y; part('#5c4f60', 0.46, 0.32);
+      rect(Math.floor(t / 600) % 2 ? '#ffcf7a' : '#ffc065', sx - 0.14 * u, fy - 0.26 * u, 0.28 * u, 0.2 * u);
+      part('#4e4252', 0.8, 0.08); part('#5c4f60', 0.56, 0.08); part('#4e4252', 0.14, 0.1);
+    }
+    // 境内の大木（夕日を背にした影。葉の縁はぎざぎざに）
+    function tree(sx, sy, u, seed) {
+      const h = 4.6 + (seed % 3) * 0.5, side = sx < W / 2 ? -1 : 1;
+      rect('#2a1e26', sx - 0.18 * u, sy - h * 0.62 * u, 0.36 * u, h * 0.62 * u);
+      const disc = (x0, y0, r, c, n) => {
+        for (let dy = -Math.round(r); dy <= Math.round(r); dy++) {
+          const w = Math.sqrt(Math.max(0, r * r - dy * dy)) * (0.82 + (hash(dy * 7 + n * 131 + seed) % 100) / 550);
+          rect(c, x0 - w, y0 + dy, w * 2, 1);
+        }
+      };
+      [[0, 0.74, 1.5], [-0.9, 0.62, 1.1], [0.9, 0.66, 1.2], [-0.35, 0.93, 1.05], [0.5, 0.88, 1.0]].forEach(([dx, fy, r], n) => disc(sx + dx * side * u, sy - h * fy * u, r * u, n < 3 ? '#1d2a2a' : '#22322f', n));
+      disc(sx - side * 0.5 * u, sy - h * 0.95 * u, 0.5 * u, '#3b4a3c', 9);
     }
     function pine(sx, sy, u, seed) {
       const h = (3.4 + (seed % 4) * 0.3) * u, lean = (seed % 2 ? 1 : -1) * (0.3 + (seed % 5) * 0.08) * u, dir = seed % 2 ? 1 : -1;
@@ -278,6 +337,7 @@ window.Sando = (() => {
       if (moving) { if (t - lastStep > 120) { frame = frame === 1 ? 2 : 1; lastStep = t; } } else frame = 0;
       lastZ = camZ;
       const g = Math.min(1, Math.max(0, camZ / ZEND)), lit = 0.55 + 0.45 * smooth(0, 1, g);
+      ch = CAMH + elev(camZ);
       sky(t, g);
       ground(camZ, t, lit);
       for (const o of objs) {
@@ -286,9 +346,12 @@ window.Sando = (() => {
         if (o.t === 'coin' && !o.got && dz < 0.7) { o.got = true; opt.onCoin && opt.onCoin(); }
         if (o.t === 'pole' && o.next) wire(o, o.next, camZ);
         if (dz < 0.6 || (o.t === 'coin' && (o.got || dz > 7.5))) continue;
-        const sc = FOC / dz, sx = W / 2 + o.x * sc, sy = HZ + CAMH * sc;
+        const sc = FOC / dz, sx = W / 2 + o.x * sc, sy = HZ + (ch - elev(o.z)) * sc;
         if (sx < -6 * sc || sx > W + 6 * sc) continue;
         if (o.t === 'torii') torii(sx, sy, sc);
+        else if (o.t === 'post') post(sx, sy, sc);
+        else if (o.t === 'lantern') lantern(sx, sy, sc, t);
+        else if (o.t === 'tree') tree(sx, sy, sc, o.seed);
         else if (o.t === 'pole') pole(o, sx, sy, sc);
         else if (o.t === 'pine') pine(sx, sy, sc, o.seed);
         else if (o.t === 'sign') sign(sx, sy, sc, o.n);
