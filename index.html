@@ -15,6 +15,8 @@
 html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic New",sans-serif;line-height:1.8;-webkit-font-smoothing:antialiased}
 #cv{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;z-index:0}
 #track{position:relative;z-index:-1}
+#track i{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start}
+@media(max-width:720px){html{scroll-snap-type:y mandatory}}
 .dot{font-family:"DotGothic16",monospace;letter-spacing:.06em}
 
 /* HUD */
@@ -120,7 +122,11 @@ html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic Ne
 
   function resize() {
     const v = beach.resize(); S = v.S;
-    track.style.height = innerHeight + (N - 1) * innerHeight * 1.15 + 'px';
+    const gap = innerHeight * 1.15;
+    track.style.height = innerHeight + (N - 1) * gap + 'px';
+    // スマホ幅ではステージの位置で止まる（html の scroll-snap）
+    if (!track.children.length) for (let i = 0; i < N; i++) track.appendChild(document.createElement('i'));
+    [...track.children].forEach((el, i) => { el.style.top = i * gap + 'px'; });
     const free = innerHeight - (v.H - v.GY + 26) * S - 84;
     document.documentElement.style.setProperty('--free', Math.max(free, 180) + 'px');
   }
@@ -136,9 +142,10 @@ html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic Ne
 
     const near = Math.round(cam / STEP);
     hudStage.textContent = near === 0 ? 'START' : near === N - 1 ? 'GOAL' : 'STAGE ' + near + '  ' + NAMES[near];
+    // 近いステージの窓だけを出す（中間で次の窓と入れ替わる）。動く幅は画面の幅に合わせる
     for (const p of panels) {
-      const i = +p.dataset.i, d = (i * STEP - cam) * S;
-      const o = Math.max(0, 1 - Math.abs(d) / (innerWidth * 0.55));
+      const i = +p.dataset.i, u = (i * STEP - cam) / STEP, d = u * innerWidth * 0.9;
+      const o = 1 - Beach.smooth(0.28, 0.58, Math.abs(u));
       p.style.transform = `translateX(calc(-50% + ${d.toFixed(1)}px))`;
       p.style.opacity = o.toFixed(3);
       p.style.visibility = o < 0.02 ? 'hidden' : 'visible';
