@@ -2,7 +2,7 @@
 // 神社の石段 → 鳥居 → 松ヶ枝餅の門前町 → 鳥居 → 瓦屋根の町並み → 松林 → 浜の鳥居 → 海。
 //   const road = Sando.create(canvas, { stages, step });
 //   road.resize();          // { S, W, H, HZ } を返す
-//   road.draw(camZ, t);     // camZ: 進んだ距離（0〜(stages-1)*step）。進むほど日が沈み、道と海が光る
+//   road.draw(camZ, t);     // camZ: 進んだ距離（0〜(stages-1)*step）。進むほど日が傾き、道と海が光る
 window.Sando = (() => {
   const PAL = { k: '#1a1a2e', s: '#f2c79b', g: '#2a9a5c', G: '#1f6b3a', b: '#2d3a6b', o: '#3b2a20' };
   // 主人公の後ろ姿
@@ -119,8 +119,8 @@ window.Sando = (() => {
         const sx = ((x + t * 0.004) % (W + 120)) - 60, sy = Math.round(HZ * y);
         rect('#f6c7a6', sx + 4, sy, w - 8, 2); rect('#f9dcc4', sx, sy + 2, w, 3); rect('#e9a993', sx + 2, sy + 5, w - 4, 1);
       }
-      // 道の正面に沈む夕日
-      const r = Math.round(HZ * 0.18), x0 = W / 2, y0 = HZ - r * 1.9 + r * 1.75 * g;
+      // 道の正面の夕日。海に着いても水平線の上に残す
+      const r = Math.round(HZ * 0.18), x0 = W / 2, y0 = HZ - r * 1.9 + r * 0.4 * g;
       for (const [R, a] of [[r + 14, 0.1], [r + 6, 0.18]]) for (let dy = -R; dy <= R; dy++) {
         const h = Math.floor(Math.sqrt(Math.max(0, R * R - dy * dy)));
         if (y0 + dy < HZ) rect(`rgba(255,226,160,${a})`, x0 - h, y0 + dy, h * 2, 1);
