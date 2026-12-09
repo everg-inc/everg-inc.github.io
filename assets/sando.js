@@ -1,5 +1,5 @@
 // 海までまっすぐ延びる参道（ドット絵・奥行き）を canvas に描く。
-// 神社の石段 → 松ヶ枝餅の門前町 → 鳥居 → 瓦屋根の町並み → 松林 → 浜の鳥居 → 海。
+// 神社の石段 → 鳥居 → 松ヶ枝餅の門前町 → 鳥居 → 瓦屋根の町並み → 松林 → 浜の鳥居 → 海。
 //   const road = Sando.create(canvas, { stages, step, onCoin });
 //   road.resize();          // { S, W, H, HZ } を返す
 //   road.draw(camZ, t);     // camZ: 進んだ距離（0〜(stages-1)*step）。進むほど日が沈み、道と海が光る
@@ -51,7 +51,7 @@ window.Sando = (() => {
     let frame = 0, lastZ = null, lastStep = 0;
 
     // 置く物（x: 横の位置、z: 奥への距離）。建物は道に面した壁を奥の端の距離で並べる
-    const objs = [{ t: 'torii', x: 0, z: ZGATE }, { t: 'torii', x: 0, z: ZTORII }];
+    const objs = [{ t: 'torii', x: 0, z: ZS1 + 0.15 }, { t: 'torii', x: 0, z: ZGATE }, { t: 'torii', x: 0, z: ZTORII }];
     for (const s of [-1, 1]) {
       for (let z = 0.2; z < ZS1; z += 0.3) objs.push({ t: 'post', x: s * 2.0, z });
       for (const z of [0.5, 2.6, 4.6, ZS1 + 0.2]) objs.push({ t: 'lantern', x: s * 2.5, z });
