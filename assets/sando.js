@@ -1,6 +1,6 @@
 // 海までまっすぐ延びる参道（ドット絵・奥行き）を canvas に描く。
 // 神社の石段 → 鳥居 → 松ヶ枝餅の門前町 → 鳥居 → 瓦屋根の町並み → 松林 → 浜の鳥居 → 海。
-//   const road = Sando.create(canvas, { stages, step, onCoin });
+//   const road = Sando.create(canvas, { stages, step });
 //   road.resize();          // { S, W, H, HZ } を返す
 //   road.draw(camZ, t);     // camZ: 進んだ距離（0〜(stages-1)*step）。進むほど日が沈み、道と海が光る
 window.Sando = (() => {
@@ -89,7 +89,6 @@ window.Sando = (() => {
       objs.push({ t: 'pine', x: s * (RW + 2.4 + ((h >>> 8) % 16) / 10), z: z + 0.55, seed: (h >>> 3) % 17 });
     }
     for (let i = 1; i < N - 1; i++) objs.push({ t: 'sign', x: RW + 0.3, z: i * STEP + 2.4, n: i });
-    for (let i = 0; i < N - 1; i++) for (let k = 0; k < 3; k++) objs.push({ t: 'coin', x: 0, z: i * STEP + 4 + k * 2.2, got: false });
     objs.sort((a, b) => b.z - a.z);
 
     const rect = (c, x, y, w, h) => { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
@@ -432,20 +431,6 @@ window.Sando = (() => {
       rect('#eef0f4', sx - 0.42 * u, sy - 2.55 * u, 0.84 * u, 0.66 * u); rect('#2156a8', sx - 0.38 * u, sy - 2.51 * u, 0.76 * u, 0.58 * u);
       digit('#ffffff', sy - 2.22 * u, Math.max(1, Math.floor(u * 0.08)));
     }
-    // 回るコイン（横幅だけ伸び縮みさせる）
-    function coin(o, sx, sy, sc, t, a) {
-      const r = Math.max(1, 0.2 * sc), f = [1, 0.7, 0.25, 0.7][Math.floor(t / 140) % 4];
-      const cy = sy - 0.6 * sc + Math.sin(t / 300 + o.z) * 0.04 * sc;
-      cx.globalAlpha = a;
-      for (let y = Math.round(cy - r); y < Math.round(cy + r); y++) {
-        const v = (y + 0.5 - cy) / r, w = Math.max(0.5, Math.sqrt(Math.max(0, 1 - v * v)) * r * f), e = Math.max(1, r * 0.16);
-        rect('#c98a00', sx - w, y, w * 2, 1);
-        if (w > e * 1.5) rect('#ffd23f', sx - w + e, y, w * 2 - e * 2, 1);
-        if (f > 0.5 && w > e * 3 && Math.abs(v) < 0.6) rect('#fff3a0', sx - w * 0.45, y, e, 1);
-      }
-      cx.globalAlpha = 1;
-    }
-
     function draw(camZ, t) {
       if (lastZ === null) lastZ = camZ;
       const moving = Math.abs(camZ - lastZ) > 0.004;
@@ -460,9 +445,8 @@ window.Sando = (() => {
         if (o.t === 'house') { house(o, camZ, lit); continue; }
         if (o.t === 'shop') { shop(o, camZ, lit); continue; }
         if (o.t === 'hedge') { hedge(o, camZ); continue; }
-        if (o.t === 'coin' && !o.got && dz < 0.7) { o.got = true; opt.onCoin && opt.onCoin(); }
         if (o.t === 'pole' && o.next) wire(o, o.next, camZ);
-        if (dz < 0.6 || (o.t === 'coin' && (o.got || dz > 7.5))) continue;
+        if (dz < 0.6) continue;
         const sc = FOC / dz, sx = W / 2 + o.x * sc, sy = HZ + (ch - elev(o.z)) * sc;
         if (sx < -6 * sc || sx > W + 6 * sc) continue;
         if (o.t === 'torii') torii(sx, sy, sc);
@@ -476,7 +460,6 @@ window.Sando = (() => {
         else if (o.t === 'pole') pole(o, sx, sy, sc);
         else if (o.t === 'pine') pine(sx, sy, sc, o.seed);
         else if (o.t === 'sign') sign(o, sx, sy, sc);
-        else coin(o, sx, sy, sc, t, 1 - smooth(4, 7.5, dz));
       }
       // 夕日を背にした主人公と、手前に伸びる影
       const hx = Math.round(W / 2 - 6), hy = H - 22;
