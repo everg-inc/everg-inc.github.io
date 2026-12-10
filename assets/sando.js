@@ -39,7 +39,7 @@ window.Sando = (() => {
     // 境内の石畳（〜ZS0）から石段を下り（〜ZS1）、門前町（〜ZSHOP）、鳥居（ZGATE）を抜けて車の通る道（ZTOWN〜）
     const ZS0 = 1.4, ZS1 = 6.2, SH = 2.2, SL = ZS1 - ZS0;
     const ZSHOP = 15.2, ZGATE = ZSHOP + 0.8, ZTOWN = ZGATE + 0.8;
-    const ZPINE = ZEND - 22, ZTORII = ZEND - 4.5, ZROAD = ZTORII + 1.5, ZSEA = ZEND + 3;
+    const ZPINE = ZEND - 22, ZTORII = ZEND - 4.5, ZROAD = ZTORII + 1.5, ZSEA = ZEND + 2.2;
     const RW = 1.4, SW = 0.55, HX = RW + SW + 0.8, HXS = 2.1, CAMH = 1.2, WIREH = 3.5;
     const CROSS = [ZTOWN + 0.2, 26.5, 33];
     const elev = (z) => (z <= ZS0 ? SH : z >= ZS1 ? 0 : SH * (ZS1 - z) / SL);
@@ -200,9 +200,8 @@ window.Sando = (() => {
         }
         if (wz > ZROAD) {
           if (prev === 'sea') { rect('#f4f0ff', 0, y - 1, W, 1); prev = 'sand'; }
-          const wet = wz > ZSEA - 0.8;
-          rect(mix(wet ? '#c9a07c' : Math.floor(wz * 3) % 2 ? '#e6c28c' : '#ddb883', '#ffd690', (wet ? 0.45 : 0.2) * lit), 0, y, W, 1);
-          if (wet) glowBand(y, f, t, lit * 0.7);
+          const wet = wz > ZSEA - 0.25;
+          rect(mix(wet ? '#c9a07c' : Math.floor(wz * 3) % 2 ? '#e6c28c' : '#ddb883', '#ffd690', (wet ? 0.3 : 0.2) * lit), 0, y, W, 1);
           continue;
         }
         prev = 'land';
