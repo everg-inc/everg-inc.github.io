@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひとふで星 サポート | 株式会社EverG</title>
+<link rel="icon" href="../assets/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="description" content="スマートフォン向けアプリ「ひとふで星」の遊び方とお問い合わせ先。Support for the mobile app Hitofude Star.">
+<meta name="theme-color" content="#1b1f4b">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+html,body{margin:0;background:#1b1f4b;color:#fff;font-family:"Zen Kaku Gothic New",sans-serif;line-height:1.8;-webkit-font-smoothing:antialiased}
+#cv{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;z-index:0}
+
+.hud{position:fixed;inset:0 0 auto;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(14px,3vw,28px);font-family:"DotGothic16",monospace;font-size:clamp(13px,1.6vw,16px);letter-spacing:.1em;text-shadow:2px 2px 0 #10183a;background:linear-gradient(#1b1f4b,rgba(27,31,75,0))}
+.hud a{color:#fff;text-decoration:none}
+.hud a:hover{color:#ffd23f}
+
+main{position:relative;z-index:2;width:min(640px,92vw);margin:0 auto;padding:84px 0 48vh;display:grid;gap:28px}
+.panel{background:rgba(16,24,58,.94);border:4px solid #fff;outline:4px solid #10183a;border-radius:4px;padding:22px 24px;box-shadow:8px 8px 0 rgba(0,0,0,.35);word-break:auto-phrase;text-wrap:pretty;overflow-wrap:anywhere}
+.panel h1,.panel h2{font-family:"Shippori Mincho",serif;font-weight:700;letter-spacing:.06em;margin:0;line-height:1.45}
+.panel h1{font-size:clamp(24px,3.4vw,32px)}
+.panel h2{font-size:clamp(16px,2.2vw,19px);margin-top:28px}
+.panel .lv{font-family:"DotGothic16",monospace;font-size:13px;letter-spacing:.2em;color:#ffd23f;margin:0}
+.panel p{margin:10px 0 0;font-size:15px}
+.panel a{color:#9fe870}
+.panel ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.panel li{padding-left:22px;position:relative;font-size:14.5px;color:#d7dcf2}
+.panel li::before{content:"▶";position:absolute;left:0;top:1px;font-size:11px;color:#ffd23f}
+.panel .other{font-family:"DotGothic16",monospace;font-size:13px;letter-spacing:.1em;margin-top:6px}
+.copy{font-family:"DotGothic16",monospace;text-align:center;font-size:13px;letter-spacing:.2em;color:#ffe6a8;text-shadow:2px 2px 0 #10183a;margin:8px 0 0}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+
+<div class="hud"><a href="../">◀ EverG</a><span>SUPPORT</span><span></span></div>
+
+<main>
+  <section class="panel" id="ja">
+    <p class="lv">ひとふで星</p>
+    <h1>サポート</h1>
+    <p class="other"><a href="#en" lang="en">English ▼</a></p>
+    <p>「ひとふで星」は全部のブロックを1回ずつ通る一筆書きパズルです。</p>
+
+    <h2>遊び方</h2>
+    <ul>
+      <li>指でブロックをなぞって進みます。全部のブロックを1回ずつ通るとクリアです</li>
+      <li>「1つ戻す」と「やり直す」は何度でも使えます</li>
+      <li>詰まった時は「ヒント」を押すと始めるブロックや最初の数手が見られます。押すたびに先まで見られます</li>
+      <li>音と振動は右上の歯車（設定）から別々に切れます</li>
+    </ul>
+
+    <h2>進み具合の保存</h2>
+    <p>進んだステージは端末の中に保存されます。アプリを削除すると最初からになります。</p>
+
+    <h2>お問い合わせ</h2>
+    <p>本アプリについてのご質問や不具合のご連絡は下のメールアドレスまでお送りください。</p>
+    <p>株式会社ＥｖｅｒＧ<br>メール: <a href="mailto:info@everg-inc.com">info@everg-inc.com</a></p>
+
+    <h2>プライバシーポリシー</h2>
+    <p><a href="privacy/">ひとふで星 プライバシーポリシー</a></p>
+  </section>
+
+  <section class="panel" id="en" lang="en">
+    <p class="lv">Hitofude Star</p>
+    <h1>Support</h1>
+    <p class="other"><a href="#ja" lang="ja">日本語 ▲</a></p>
+    <p>Hitofude Star is a one-line puzzle: pass over every block exactly once.</p>
+
+    <h2>How to play</h2>
+    <ul>
+      <li>Trace a path over the blocks with your finger. Cross every block exactly once to clear the stage</li>
+      <li>Undo and Retry can be used as often as you like</li>
+      <li>If you get stuck, tap Hint to see the starting block and the first few moves. Each tap shows more</li>
+      <li>Sound and vibration can be turned off separately from the gear icon (Settings) at the top right</li>
+    </ul>
+
+    <h2>Saved progress</h2>
+    <p>Your current stage is saved on your device. Deleting the app resets your progress.</p>
+
+    <h2>Contact</h2>
+    <p>For questions or bug reports about the app, please email us at the address below.</p>
+    <p>EverG Inc.<br>Email: <a href="mailto:info@everg-inc.com">info@everg-inc.com</a></p>
+
+    <h2>Privacy Policy</h2>
+    <p><a href="privacy/#en">Hitofude Star Privacy Policy</a></p>
+  </section>
+
+  <p class="copy">© 2026 EverG Inc.</p>
+</main>
+
+<script src="../assets/sando.js"></script>
+<script>
+(() => {
+  const N = 6, STEP = 12, road = Sando.create(document.getElementById('cv'), { stages: N, step: STEP });
+  function loop(t) {
+    road.draw((N - 1) * STEP, t);
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize', road.resize);
+  road.resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
